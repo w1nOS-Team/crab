@@ -1,5 +1,6 @@
-use befli::PathGroup;
-use color_print::{cformat, cprintln};
+use befli::path::PathGroup;
+use colors_rs;
+use colors_rs::Color;
 use rustyline::{Cmd, Editor, EventHandler, KeyCode, KeyEvent, Modifiers, history::DefaultHistory};
 use std::env;
 use std::fs;
@@ -46,7 +47,7 @@ pub fn ls(args: &mut PathGroup) {
             "/" => "/",
             _ => i.file_name().unwrap().to_str().unwrap(),
         };
-        cprintln!("<r>{}</>:", &name);
+        println!("{}:", name.red());
 
         for f in fs::read_dir(&i).unwrap() {
             let file = f.unwrap();
@@ -54,9 +55,9 @@ pub fn ls(args: &mut PathGroup) {
             let name = tmp.to_str().unwrap();
 
             match file.metadata().unwrap() {
-                x if x.is_file() => println!("{}{}", " ".repeat(3), &name),
-                x if x.is_dir() => cprintln!("{}<r>{}</>/", " ".repeat(3), &name),
-                x if x.is_symlink() => cprintln!("{}<m>{}</>*", " ".repeat(3), &name),
+                x if x.is_file() => println!("{}{}", " ".repeat(3), name),
+                x if x.is_dir() => println!("{}{}/", " ".repeat(3), name.red()),
+                x if x.is_symlink() => println!("{}{}*", " ".repeat(3), name.purple()),
                 _ => {}
             }
         }
@@ -67,12 +68,12 @@ pub fn read(args: &PathGroup) {
     for i in args {
         match open(i) {
             Ok(v) => {
-                cprintln!("<r>{}</>:", i.file_name().unwrap().to_str().unwrap());
+                println!("{}:", i.file_name().unwrap().to_str().unwrap().red());
                 for i in pop(v).lines() {
                     println!("{}{}", " ".repeat(3), &i)
                 }
             }
-            Err(e) => cprintln!("<r>{}</>", e),
+            Err(e) => println!("{}", e.to_string().red()),
         }
     }
 }
@@ -81,12 +82,12 @@ pub fn lines(args: &PathGroup) {
     for i in args {
         match open(i) {
             Ok(v) => {
-                cprintln!("<r>{}:</>", i.file_name().unwrap().to_str().unwrap());
+                println!("{}:", i.file_name().unwrap().to_str().unwrap().red());
                 for (i, v) in pop(v).lines().enumerate() {
-                    cprintln!("{}<r>[{}]</> {}", " ".repeat(3), i + 1, &v);
+                    println!("{}[{}] {}", " ".repeat(3), format!("{}", i + 1).red(), &v);
                 }
             }
-            Err(e) => cprintln!("<r>{}</>", e),
+            Err(e) => println!("{}", e.to_string().red()),
         }
     }
 }
@@ -118,13 +119,13 @@ pub fn write(args: &String) {
 
                     match writes(&v, &res) {
                         Ok(_) => {}
-                        Err(e) => cprintln!("<r>{}</>", e),
+                        Err(e) => println!("{}", e.to_string().red()),
                     };
                 }
-                Err(e) => cprintln!("<r>{}</>", e),
+                Err(e) => println!("{}", e.to_string().red()),
             }
         }
-        Err(e) => cprintln!("<r>{}</>", e),
+        Err(e) => println!("{}", e.to_string().red()),
     }
 }
 
@@ -132,7 +133,7 @@ pub fn find(find: &str, args: &PathGroup) {
     for i in args {
         match open(i) {
             Ok(val) => {
-                cprintln!("<r>{}:</>", i.file_name().unwrap().to_str().unwrap());
+                println!("{}:", i.file_name().unwrap().to_str().unwrap().red());
                 for (i, v) in val.lines().enumerate() {
                     if v.to_lowercase().contains(&find.to_lowercase()) {
                         let lower = v.to_lowercase();
@@ -143,13 +144,13 @@ pub fn find(find: &str, args: &PathGroup) {
 
                         for id in &x {
                             let ids = id.0..id.0 + find.len();
-                            str.replace_range(ids.clone(), &cformat!("<r>{}</>", &v[ids.clone()]));
+                            str.replace_range(ids.clone(), &v[ids.clone()].red());
                         }
-                        cprintln!("{}<r>[{}]</> {}", " ".repeat(3), i + 1, str);
+                        println!("{}[{}] {}", " ".repeat(3), format!("{}", i + 1).red(), str);
                     }
                 }
             }
-            Err(e) => cprintln!("<r>{}</>", e),
+            Err(e) => println!("{}", e.to_string().red()),
         }
     }
 }
@@ -179,13 +180,13 @@ pub fn count(find: &str, args: &PathGroup) {
                         change = 0;
                     }
                 }
-                cprintln!(
-                    "<r>{}:</> {}",
-                    i.file_name().unwrap().to_str().unwrap(),
+                println!(
+                    "{}: {}",
+                    i.file_name().unwrap().to_str().unwrap().red(),
                     count
                 );
             }
-            Err(e) => cprintln!("<r>{}</>", e),
+            Err(e) => println!("{}", e.to_string().red()),
         }
     }
 }
@@ -194,13 +195,13 @@ pub fn len(args: &PathGroup) {
     for p in args {
         match open(p) {
             Ok(val) => {
-                cprintln!(
-                    "<r>{}:</> {}",
-                    p.file_name().unwrap().to_str().unwrap(),
+                println!(
+                    "{}: {}",
+                    p.file_name().unwrap().to_str().unwrap().red(),
                     val.chars().count()
                 );
             }
-            Err(e) => cprintln!("<r>{}</>", e),
+            Err(e) => println!("<r>{}</>", e.to_string().red()),
         }
     }
 }
@@ -209,31 +210,31 @@ pub fn lenline(args: &PathGroup) {
     for p in args {
         match open(p) {
             Ok(val) => {
-                cprintln!(
-                    "<r>{}:</> {}",
-                    p.file_name().unwrap().to_str().unwrap(),
+                println!(
+                    "{}: {}",
+                    p.file_name().unwrap().to_str().unwrap().red(),
                     pop(val).lines().count()
                 );
             }
-            Err(e) => cprintln!("<r>{}</>", e),
+            Err(e) => println!("{}", e.to_string().red()),
         }
     }
 }
 
-pub fn mkdir(args: &PathGroup) {
+pub fn mkdir(args: &Vec<String>) {
     for i in args {
         match fs::create_dir_all(i) {
-            Ok(_) => cprintln!("<r>{} created</>", i.to_str().unwrap()),
-            Err(e) => cprintln!("<r>{}</>", e),
+            Ok(_) => println!("{} created", i.red()),
+            Err(e) => println!("{}", e.to_string().red()),
         };
     }
 }
 
-pub fn mkfile(args: &PathGroup) {
+pub fn mkfile(args: &Vec<String>) {
     for i in args {
         match fs::File::create(i) {
-            Ok(_) => cprintln!("<r>{} created</>", i.to_str().unwrap()),
-            Err(e) => cprintln!("<r>{}</>", e),
+            Ok(_) => println!("{} created", i.red()),
+            Err(e) => println!("{}", e.to_string().red()),
         };
     }
 }
@@ -244,15 +245,15 @@ pub fn del(args: &PathGroup) {
             Ok(v) => match v {
                 x if x.is_file() || x.is_symlink() => {
                     fs::remove_file(i).unwrap();
-                    cprintln!("<r>Delete file: {}</>", i.to_str().unwrap());
+                    println!("Delete file: {}", i.to_str().unwrap().red());
                 }
                 x if x.is_dir() => {
                     fs::remove_dir_all(i).unwrap();
-                    cprintln!("<r>Delete dir: {}</>", i.to_str().unwrap());
+                    println!("Delete dir: {}", i.to_str().unwrap().red());
                 }
                 _ => {}
             },
-            Err(e) => cprintln!("<r>{}</>", e),
+            Err(e) => println!("{}", e.to_string().red()),
         };
     }
 }
@@ -269,7 +270,7 @@ pub fn slice(find: &str, args: &PathGroup) {
             Ok(val) => {
                 let count = val.chars().count();
                 if s1 > count || s2 > count {
-                    cprintln!("<r>Failed slicing:</> max is <r>{}</>", count)
+                    println!("Failed slicing: max is {}", count.to_string().red())
                 } else {
                     for (i, v) in val.chars().enumerate() {
                         if (s1..=s2).contains(&i) {
@@ -279,11 +280,11 @@ pub fn slice(find: &str, args: &PathGroup) {
                         }
                     }
 
-                    cprintln!("<r>{}:</>", i.file_name().unwrap().to_str().unwrap());
+                    println!("{}:", i.file_name().unwrap().to_str().unwrap().red());
                     println!("{}{}", " ".repeat(3), result);
                 }
             }
-            Err(e) => cprintln!("<r>{}</>", e),
+            Err(e) => println!("{}", e.to_string().red()),
         }
     }
 }
@@ -292,7 +293,7 @@ pub fn reverse(args: &PathGroup) {
     for i in args {
         match open(i) {
             Ok(val) => {
-                cprintln!("<r>{}</>", i.file_name().unwrap().to_str().unwrap());
+                println!("{}", i.file_name().unwrap().to_str().unwrap().red());
                 for v in val.lines() {
                     let mut str: String = String::new();
                     let string: Vec<char> = v.chars().collect();
@@ -302,7 +303,7 @@ pub fn reverse(args: &PathGroup) {
                     println!("{}{}", " ".repeat(3), str)
                 }
             }
-            Err(e) => cprintln!("<r>{}</>", e),
+            Err(e) => println!("{}", e.to_string().red()),
         }
     }
 }
@@ -311,12 +312,12 @@ pub fn reverse_lines(args: &PathGroup) {
     for i in args {
         match open(i) {
             Ok(val) => {
-                cprintln!("<r>{}</>", i.file_name().unwrap().to_str().unwrap());
+                println!("{}", i.file_name().unwrap().to_str().unwrap().red());
                 for v in val.lines().rev() {
                     println!("{}{}", " ".repeat(3), v)
                 }
             }
-            Err(e) => cprintln!("<r>{}</>", e),
+            Err(e) => println!("{}", e.to_string().red()),
         }
     }
 }
@@ -325,23 +326,27 @@ pub fn copy(args: &Vec<String>) {
     let path1 = match to_path(&args[0]) {
         Ok(v) => v,
         Err(e) => {
-            cprintln!("<r>{}</>", e);
+            println!("{}", e.to_string().red());
             return;
         }
     };
 
     if path1.is_file() || path1.is_symlink() {
         match fs::copy(path1, &args[1]) {
-            Ok(_) => cprintln!("<r>Copy {} to {}</>", args[0], args[1]),
-            Err(e) => cprintln!("<r>{}</>", e),
+            Ok(_) => println!("Copy {} to {}", args[0].red(), args[1].red()),
+            Err(e) => println!("{}", e.to_string().red()),
         }
     } else if path1.is_dir() {
         for v in path1.read_dir().unwrap() {
             let x = v.unwrap();
             let name = format!("{}{}", &args[1], x.file_name().to_str().unwrap());
             match fs::copy(x.path(), &name) {
-                Ok(_) => cprintln!("<r>Copy {} to {}</>", x.path().to_str().unwrap(), &name),
-                Err(e) => cprintln!("<r>{}</>", e),
+                Ok(_) => println!(
+                    "Copy {} to {}",
+                    x.path().to_str().unwrap().red(),
+                    &name.red()
+                ),
+                Err(e) => println!("{}", e.to_string().red()),
             }
         }
     }
@@ -351,23 +356,27 @@ pub fn mv(args: &Vec<String>) {
     let path1 = match to_path(&args[0]) {
         Ok(v) => v,
         Err(e) => {
-            cprintln!("<r>{}</>", e);
+            println!("{}", e.to_string().red());
             return;
         }
     };
 
     if path1.is_file() || path1.is_symlink() {
         match fs::rename(path1, &args[1]) {
-            Ok(_) => cprintln!("<r>Move {} to {}</>", args[0], args[1]),
-            Err(e) => cprintln!("<r>{}</>", e),
+            Ok(_) => println!("Move {} to {}", args[0].red(), args[1].red()),
+            Err(e) => println!("{}", e.to_string().red()),
         }
     } else if path1.is_dir() {
         for v in path1.read_dir().unwrap() {
             let x = v.unwrap();
             let name = format!("{}{}", &args[1], x.file_name().to_str().unwrap());
             match fs::rename(x.path(), &name) {
-                Ok(_) => cprintln!("<r>Move {} to {}</>", x.path().to_str().unwrap(), &name),
-                Err(e) => cprintln!("<r>{}</>", e),
+                Ok(_) => println!(
+                    "Move {} to {}",
+                    x.path().to_str().unwrap().red(),
+                    &name.red()
+                ),
+                Err(e) => println!("{}", e.to_string().red()),
             }
         }
     }
@@ -381,14 +390,14 @@ pub fn mask(mask: &str, args: &PathGroup) {
 
                 match writes(i, &val.replace(mask, &maska)) {
                     Ok(_) => {
-                        cprintln!("<r>{}:</>", i.to_str().unwrap());
+                        println!("{}:", i.to_str().unwrap().red());
                         print!("{}", " ".repeat(3));
                         find(&maska, &vec![i.clone()]);
                     }
-                    Err(e) => cprintln!("<r>{}</>", e),
+                    Err(e) => println!("{}", e.to_string().red()),
                 }
             }
-            Err(e) => cprintln!("<r>{}</>", e),
+            Err(e) => println!("{}", e.to_string()),
         }
     }
 }

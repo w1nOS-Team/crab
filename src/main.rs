@@ -1,4 +1,4 @@
-use befli::{self, Core, ErrorsTypes, Value};
+use befli::{Core, ErrorsTypes, Value, path::Path};
 
 use crate::core::WatchFN;
 mod core;
@@ -6,106 +6,115 @@ mod core;
 fn main() {
     let mut fl = befli::new();
 
-    fl.add("ls");
-    fl.get("ls").set_bio("Print a list of files");
+    let ls = fl.add("ls").set_bio("Print a list of files").key();
 
-    fl.add("copy");
-    fl.get("copy")
+    let copy = fl
+        .add("copy")
         .set_bio("Copy file to a new path")
-        .set_value(2);
+        .set_value(2)
+        .key();
 
-    fl.add("slice");
-    fl.get("slice")
+    let slice = fl
+        .add("slice")
         .set_bio("Print a slice of file text")
-        .set_value(1);
+        .set_value(1)
+        .key();
 
-    fl.add("move");
-    fl.get("move")
+    let mv = fl
+        .add("move")
         .set_bio("Move a file to a new path")
-        .set_value(2);
+        .set_value(2)
+        .key();
 
-    fl.add("read");
-    fl.get("read").set_bio("Read file/files");
+    let read = fl.add("read").set_bio("Read file/files").key();
 
-    fl.add("del");
-    fl.get("del").set_bio("Delete files/symlinks/dirs");
+    let del = fl.add("del").set_bio("Delete files/symlinks/dirs").key();
 
-    fl.add("mkdir");
-    fl.get("mkdir").set_bio("Create dir/dirs");
+    let mkdir = fl.add("mkdir").set_bio("Create dir/dirs").key();
 
-    fl.add("mkfile");
-    fl.get("mkfile").set_bio("Create file/files");
+    let mkfile = fl.add("mkfile").set_bio("Create file/files").key();
 
-    fl.add("lines");
-    fl.get("lines")
-        .set_bio("Print file content with line numbers");
+    let lines = fl
+        .add("lines")
+        .set_bio("Print file content with line numbers")
+        .key();
 
-    fl.add("write");
-    fl.get("write").set_bio("Overwrite file").set_value(1);
+    let write = fl.add("write").set_bio("Overwrite file").set_value(1).key();
 
-    fl.add("find");
-    fl.get("find").set_bio("Find text in the file").set_value(1);
+    let find = fl
+        .add("find")
+        .set_bio("Find text in the file")
+        .set_value(1)
+        .key();
 
-    fl.add("count");
-    fl.get("count")
+    let count = fl
+        .add("count")
         .set_bio("Count occurrences of text in a file")
-        .set_value(1);
+        .set_value(1)
+        .key();
 
-    fl.add("mask");
-    fl.get("mask").set_bio("Mask text in file").set_value(1);
+    let mask = fl
+        .add("mask")
+        .set_bio("Mask text in file")
+        .set_value(1)
+        .key();
 
-    fl.add("len");
-    fl.get("len").set_bio("Print length of file text");
+    let len = fl.add("len").set_bio("Print length of file text").key();
 
-    fl.add("len-lines");
-    fl.get("len-lines")
-        .set_bio("Print number of lines in a file");
+    let len_lines = fl
+        .add("len-lines")
+        .set_bio("Print number of lines in a file")
+        .key();
 
-    fl.add("reverse");
-    fl.get("reverse").set_bio("Print reversed text of file");
+    let reverse = fl
+        .add("reverse")
+        .set_bio("Print reversed text of file")
+        .key();
 
-    fl.add("reverse-lines");
-    fl.get("reverse-lines")
-        .set_bio("Print reversed lines of file");
+    let reverse_lines = fl
+        .add("reverse-lines")
+        .set_bio("Print reversed lines of file")
+        .key();
 
-    fl.add("watch");
-    fl.get("watch")
+    let watch = fl
+        .add("watch")
         .set_bio("Watch file changes: <mode> <file>\n  -n: bell notification\n  -r: read\n  -rl: lines\n  -l: len\n  -ll: len-lines\n  -rv: reverse\n  -rvl: reverse-lines")
-        .set_value(2);
+        .set_value(2)
+        .key();
 
-    if fl.get_status("ls") {
-        core::ls(&mut fl.search_subpath("ls"));
+    if fl.get_status(&ls) {
+        core::ls(&mut fl.search_subpath(&ls));
     }
 
-    if fl.get_status("del") {
-        core::del(&fl.search_subpath("del"));
+    if fl.get_status(&del) {
+        core::del(&fl.search_subpath(&del));
     }
 
-    if fl.get_status("read") {
-        core::read(&fl.search_subpath("read"));
+    if fl.get_status(&read) {
+        core::read(&fl.search_subpath(&read));
     }
 
-    if fl.get_status("mkdir") {
-        core::mkdir(&fl.search_subarg("mkdir"));
+    if fl.get_status(&mkdir) {
+        core::mkdir(&fl.search_subarg(&mkdir));
     }
 
-    if fl.get_status("mkfile") {
-        core::mkfile(&fl.search_subarg("mkfile"));
+    if fl.get_status(&mkfile) {
+        core::mkfile(&fl.search_subarg(&mkfile));
     }
 
-    if fl.get_status("lines") {
-        core::lines(&fl.search_subpath("lines"));
+    if fl.get_status(&lines) {
+        core::lines(&fl.search_subpath(&lines));
     }
 
-    if fl.get_status("reverse") {
-        core::reverse(&fl.search_subpath("reverse"));
+    if fl.get_status(&reverse) {
+        core::reverse(&fl.search_subpath(&reverse));
     }
 
-    if fl.get_status("reverse-lines") {
-        core::reverse_lines(&fl.search_subpath("reverse-lines"));
+    if fl.get_status(&reverse_lines) {
+        core::reverse_lines(&fl.search_subpath(&reverse_lines));
     }
 
-    match fl.parse("write") {
+    match fl.parse(&write) {
         Ok(v) => core::write(&v[0]),
         Err(e) => match e.types {
             ErrorsTypes::None => {}
@@ -113,15 +122,15 @@ fn main() {
         },
     }
 
-    match fl.parse("slice") {
-        Ok(v) => core::slice(&v[0], &fl.search_subpath("slice")),
+    match fl.parse(&slice) {
+        Ok(v) => core::slice(&v[0], &fl.search_subpath(&slice)),
         Err(e) => match e.types {
             ErrorsTypes::None => {}
             _ => println!("{}", e.value),
         },
     }
 
-    match fl.parse("watch") {
+    match fl.parse(&watch) {
         Ok(v) => {
             let cmd = match v[0].as_str() {
                 "-n" => WatchFN::Note,
@@ -142,17 +151,17 @@ fn main() {
         },
     }
 
-    match fl.parse("mask") {
-        Ok(v) => core::mask(&v[0], &fl.search_subpath("mask")),
+    match fl.parse(&mask) {
+        Ok(v) => core::mask(&v[0], &fl.search_subpath(&mask)),
         Err(e) => match e.types {
             ErrorsTypes::None => {}
             _ => println!("{}", e.value),
         },
     }
 
-    match fl.parse("find") {
+    match fl.parse(&find) {
         Ok(v) => {
-            core::find(&v[0], &fl.search_subpath("find"));
+            core::find(&v[0], &fl.search_subpath(&find));
         }
         Err(e) => match e.types {
             ErrorsTypes::None => {}
@@ -160,7 +169,7 @@ fn main() {
         },
     }
 
-    match fl.parse("move") {
+    match fl.parse(&mv) {
         Ok(v) => {
             core::mv(&v);
         }
@@ -170,7 +179,7 @@ fn main() {
         },
     }
 
-    match fl.parse("copy") {
+    match fl.parse(&copy) {
         Ok(v) => {
             core::copy(&v);
         }
@@ -180,9 +189,9 @@ fn main() {
         },
     }
 
-    match fl.parse("count") {
+    match fl.parse(&count) {
         Ok(v) => {
-            core::count(&v[0], &fl.search_subpath("count"));
+            core::count(&v[0], &fl.search_subpath(&count));
         }
         Err(e) => match e.types {
             ErrorsTypes::None => {}
@@ -190,12 +199,12 @@ fn main() {
         },
     }
 
-    if fl.get_status("len") {
-        core::len(&fl.search_subpath("len"));
+    if fl.get_status(&len) {
+        core::len(&fl.search_subpath(&len));
     }
 
-    if fl.get_status("len-lines") {
-        core::lenline(&fl.search_subpath("len-lines"));
+    if fl.get_status(&len_lines) {
+        core::lenline(&fl.search_subpath(&len_lines));
     }
 
     fl.gen_help(befli::Colors::Red);
